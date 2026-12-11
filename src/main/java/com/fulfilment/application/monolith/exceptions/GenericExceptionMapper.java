@@ -18,11 +18,15 @@ public class GenericExceptionMapper implements ExceptionMapper<Exception> {
 
   @Override
   public Response toResponse(Exception exception) {
-    LOGGER.error("Failed to handle request", exception);
-
     int code = 500;
     if (exception instanceof WebApplicationException) {
       code = ((WebApplicationException) exception).getResponse().getStatus();
+    }
+
+    if (code >= 500) {
+      LOGGER.error("Failed to handle request", exception);
+    } else {
+      LOGGER.warn("Rejected request: " + exception.getMessage());
     }
 
     ObjectNode exceptionJson = objectMapper.createObjectNode();

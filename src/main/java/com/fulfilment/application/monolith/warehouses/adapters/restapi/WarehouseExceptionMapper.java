@@ -12,15 +12,18 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import java.util.Map;
+import org.jboss.logging.Logger;
 
 @Provider
 public class WarehouseExceptionMapper implements ExceptionMapper<WarehouseDomainException> {
 
+  private static final Logger LOGGER = Logger.getLogger(WarehouseExceptionMapper.class);
+
   @Override
   public Response toResponse(WarehouseDomainException exception) {
-    return Response.status(statusFor(exception))
-        .entity(Map.of("error", exception.getMessage()))
-        .build();
+    int status = statusFor(exception);
+    LOGGER.warn("Rejected warehouse request: " + exception.getMessage());
+    return Response.status(status).entity(Map.of("error", exception.getMessage())).build();
   }
 
   private int statusFor(WarehouseDomainException exception) {
