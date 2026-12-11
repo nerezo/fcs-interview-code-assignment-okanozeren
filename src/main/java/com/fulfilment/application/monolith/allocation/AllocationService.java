@@ -1,6 +1,6 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
-import com.fulfilment.application.monolith.fulfillment.exceptions.FulfillmentAlreadyExistsException;
+import com.fulfilment.application.monolith.allocation.exceptions.AllocationAlreadyExistsException;
 import com.fulfilment.application.monolith.products.ProductRepository;
 import com.fulfilment.application.monolith.stores.Store;
 import com.fulfilment.application.monolith.warehouses.adapters.database.DbWarehouse;
@@ -14,14 +14,14 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @ApplicationScoped
-public class FulfillmentService {
+public class AllocationService {
 
   @Inject ProductRepository productRepository;
   @Inject WarehouseRepository warehouseRepository;
-  @Inject FulfillmentValidator fulfillmentValidator;
+  @Inject AllocationValidator allocationValidator;
 
   @Transactional
-  public FulfillmentAssociation create(Long storeId, Long productId, Long warehouseId) {
+  public Allocation create(Long storeId, Long productId, Long warehouseId) {
     if (Store.findById(storeId) == null) {
       throw new WebApplicationException("Store with id of " + storeId + " does not exist.", 404);
     }
@@ -35,13 +35,13 @@ public class FulfillmentService {
           "Warehouse with id of " + warehouseId + " does not exist.", 404);
     }
 
-    if (FulfillmentAssociation.count(
+    if (Allocation.count(
             "warehouseId = ?1 and productId = ?2 and storeId = ?3", warehouseId, productId, storeId)
         > 0) {
-      throw new FulfillmentAlreadyExistsException(
+      throw new AllocationAlreadyExistsException(
           "Warehouse "
               + warehouseId
-              + " is already fulfilling product "
+              + " is already allocated to product "
               + productId
               + " for store "
               + storeId);
@@ -52,17 +52,16 @@ public class FulfillmentService {
     Set<Long> warehousesForStore = distinct("storeId = ?1", a -> a.warehouseId, storeId);
     Set<Long> productsForWarehouse = distinct("warehouseId = ?1", a -> a.productId, warehouseId);
 
-    fulfillmentValidator.validate(
+    allocationValidator.validate(
         warehousesForProductInStore, warehousesForStore, productsForWarehouse, warehouseId, productId);
 
-    var association = new FulfillmentAssociation(warehouseId, productId, storeId);
-    association.persist();
-    return association;
+    var allocation = new Allocation(warehouseId, productId, storeId);
+    allocation.persist();
+    return allocation;
   }
 
-  private Set<Long> distinct(
-      String query, Function<FulfillmentAssociation, Long> idExtractor, Object... params) {
-    return FulfillmentAssociation.<FulfillmentAssociation>find(query, params).list().stream()
+  private Set<Long> distinct(String query, Function<Allocation, Long> idExtractor, Object... params) {
+    return Allocation.<Allocation>find(query, params).list().stream()
         .map(idExtractor)
         .collect(Collectors.toSet());
   }

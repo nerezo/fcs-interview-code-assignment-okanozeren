@@ -1,4 +1,4 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 import jakarta.persistence.Entity;
@@ -9,7 +9,7 @@ import jakarta.persistence.UniqueConstraint;
 @Table(
     uniqueConstraints =
         @UniqueConstraint(columnNames = {"warehouseId", "productId", "storeId"}))
-public class FulfillmentAssociation extends PanacheEntity {
+public class Allocation extends PanacheEntity {
 
   public Long warehouseId;
 
@@ -17,9 +17,9 @@ public class FulfillmentAssociation extends PanacheEntity {
 
   public Long storeId;
 
-  public FulfillmentAssociation() {}
+  public Allocation() {}
 
-  public FulfillmentAssociation(Long warehouseId, Long productId, Long storeId) {
+  public Allocation(Long warehouseId, Long productId, Long storeId) {
     this.warehouseId = warehouseId;
     this.productId = productId;
     this.storeId = storeId;

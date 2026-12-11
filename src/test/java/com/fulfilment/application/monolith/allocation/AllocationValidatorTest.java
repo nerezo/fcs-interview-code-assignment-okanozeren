@@ -1,17 +1,17 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.fulfilment.application.monolith.fulfillment.exceptions.ProductFulfillmentLimitExceededException;
-import com.fulfilment.application.monolith.fulfillment.exceptions.StoreFulfillmentLimitExceededException;
-import com.fulfilment.application.monolith.fulfillment.exceptions.WarehouseFulfillmentLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.ProductAllocationLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.StoreAllocationLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.WarehouseAllocationLimitExceededException;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-public class FulfillmentValidatorTest {
+public class AllocationValidatorTest {
 
-  private final FulfillmentValidator validator = new FulfillmentValidator();
+  private final AllocationValidator validator = new AllocationValidator();
 
   @Test
   public void testValidate_withinAllLimits_doesNotThrow() {
@@ -49,7 +49,7 @@ public class FulfillmentValidatorTest {
 
     // when / then
     assertThrows(
-        ProductFulfillmentLimitExceededException.class,
+        ProductAllocationLimitExceededException.class,
         () -> validator.validate(warehousesForProductInStore, Set.of(), Set.of(), 3L, 30L));
   }
 
@@ -60,7 +60,7 @@ public class FulfillmentValidatorTest {
 
     // when / then
     assertThrows(
-        StoreFulfillmentLimitExceededException.class,
+        StoreAllocationLimitExceededException.class,
         () -> validator.validate(Set.of(), warehousesForStore, Set.of(), 4L, 30L));
   }
 
@@ -71,7 +71,7 @@ public class FulfillmentValidatorTest {
 
     // when / then
     assertThrows(
-        WarehouseFulfillmentLimitExceededException.class,
+        WarehouseAllocationLimitExceededException.class,
         () -> validator.validate(Set.of(), Set.of(), productsForWarehouse, 3L, 60L));
   }
 }

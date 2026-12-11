@@ -1,4 +1,4 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.CoreMatchers.containsString;
@@ -15,13 +15,13 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.Test;
 
 @QuarkusTest
-public class FulfillmentResourceTest {
+public class AllocationResourceTest {
 
   @Inject ProductRepository productRepository;
   @Inject WarehouseRepository warehouseRepository;
 
   // Fixtures bypass CreateWarehouseUseCase's own location rules on purpose: these tests exercise
-  // the fulfillment limits, not the warehouse location limits already covered elsewhere.
+  // the allocation limits, not the warehouse location limits already covered elsewhere.
   private Long newStore(String name) {
     return QuarkusTransaction.requiringNew()
         .call(
@@ -74,7 +74,7 @@ public class FulfillmentResourceTest {
                 + warehouseId
                 + "}")
         .when()
-        .post("fulfillment")
+        .post("allocation")
         .then()
         .statusCode(expectedStatus);
   }
@@ -82,9 +82,9 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_happyPath_returns201() {
     // given
-    Long storeId = newStore("FUL-STORE-1");
-    Long productId = newProduct("FUL-PRODUCT-1");
-    Long warehouseId = newWarehouse("MWH.FUL1");
+    Long storeId = newStore("ALC-STORE-1");
+    Long productId = newProduct("ALC-PRODUCT-1");
+    Long warehouseId = newWarehouse("MWH.ALC1");
 
     // when / then
     given()
@@ -98,7 +98,7 @@ public class FulfillmentResourceTest {
                 + warehouseId
                 + "}")
         .when()
-        .post("fulfillment")
+        .post("allocation")
         .then()
         .statusCode(201)
         .body(containsString("\"warehouseId\":" + warehouseId));
@@ -107,9 +107,9 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_duplicate_returns409() {
     // given
-    Long storeId = newStore("FUL-STORE-2");
-    Long productId = newProduct("FUL-PRODUCT-2");
-    Long warehouseId = newWarehouse("MWH.FUL2");
+    Long storeId = newStore("ALC-STORE-2");
+    Long productId = newProduct("ALC-PRODUCT-2");
+    Long warehouseId = newWarehouse("MWH.ALC2");
 
     // when / then
     associate(storeId, productId, warehouseId, 201);
@@ -119,8 +119,8 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_nonExistingStore_returns404() {
     // given
-    Long productId = newProduct("FUL-PRODUCT-3");
-    Long warehouseId = newWarehouse("MWH.FUL3");
+    Long productId = newProduct("ALC-PRODUCT-3");
+    Long warehouseId = newWarehouse("MWH.ALC3");
 
     // when / then
     associate(999999L, productId, warehouseId, 404);
@@ -129,8 +129,8 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_nonExistingProduct_returns404() {
     // given
-    Long storeId = newStore("FUL-STORE-4");
-    Long warehouseId = newWarehouse("MWH.FUL4");
+    Long storeId = newStore("ALC-STORE-4");
+    Long warehouseId = newWarehouse("MWH.ALC4");
 
     // when / then
     associate(storeId, 999999L, warehouseId, 404);
@@ -139,8 +139,8 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_nonExistingWarehouse_returns404() {
     // given
-    Long storeId = newStore("FUL-STORE-5");
-    Long productId = newProduct("FUL-PRODUCT-5");
+    Long storeId = newStore("ALC-STORE-5");
+    Long productId = newProduct("ALC-PRODUCT-5");
 
     // when / then
     associate(storeId, productId, 999999L, 404);
@@ -149,9 +149,9 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_archivedWarehouse_returns404() {
     // given
-    Long storeId = newStore("FUL-STORE-6");
-    Long productId = newProduct("FUL-PRODUCT-6");
-    Long warehouseId = newWarehouse("MWH.FUL6");
+    Long storeId = newStore("ALC-STORE-6");
+    Long productId = newProduct("ALC-PRODUCT-6");
+    Long warehouseId = newWarehouse("MWH.ALC6");
     archive(warehouseId);
 
     // when / then
@@ -160,12 +160,12 @@ public class FulfillmentResourceTest {
 
   @Test
   public void testCreate_thirdWarehouseForSameProductAndStore_returns409() {
-    // given: product already fulfilled by 2 different warehouses for this store
-    Long storeId = newStore("FUL-STORE-7");
-    Long productId = newProduct("FUL-PRODUCT-7");
-    Long w1 = newWarehouse("MWH.FUL7A");
-    Long w2 = newWarehouse("MWH.FUL7B");
-    Long w3 = newWarehouse("MWH.FUL7C");
+    // given: product already allocated to 2 different warehouses for this store
+    Long storeId = newStore("ALC-STORE-7");
+    Long productId = newProduct("ALC-PRODUCT-7");
+    Long w1 = newWarehouse("MWH.ALC7A");
+    Long w2 = newWarehouse("MWH.ALC7B");
+    Long w3 = newWarehouse("MWH.ALC7C");
     associate(storeId, productId, w1, 201);
     associate(storeId, productId, w2, 201);
 
@@ -175,16 +175,16 @@ public class FulfillmentResourceTest {
 
   @Test
   public void testCreate_fourthWarehouseForSameStore_returns409() {
-    // given: store already fulfilled by 3 different warehouses (each for a different product)
-    Long storeId = newStore("FUL-STORE-8");
-    Long p1 = newProduct("FUL-PRODUCT-8A");
-    Long p2 = newProduct("FUL-PRODUCT-8B");
-    Long p3 = newProduct("FUL-PRODUCT-8C");
-    Long p4 = newProduct("FUL-PRODUCT-8D");
-    Long w1 = newWarehouse("MWH.FUL8A");
-    Long w2 = newWarehouse("MWH.FUL8B");
-    Long w3 = newWarehouse("MWH.FUL8C");
-    Long w4 = newWarehouse("MWH.FUL8D");
+    // given: store already allocated to 3 different warehouses (each for a different product)
+    Long storeId = newStore("ALC-STORE-8");
+    Long p1 = newProduct("ALC-PRODUCT-8A");
+    Long p2 = newProduct("ALC-PRODUCT-8B");
+    Long p3 = newProduct("ALC-PRODUCT-8C");
+    Long p4 = newProduct("ALC-PRODUCT-8D");
+    Long w1 = newWarehouse("MWH.ALC8A");
+    Long w2 = newWarehouse("MWH.ALC8B");
+    Long w3 = newWarehouse("MWH.ALC8C");
+    Long w4 = newWarehouse("MWH.ALC8D");
     associate(storeId, p1, w1, 201);
     associate(storeId, p2, w2, 201);
     associate(storeId, p3, w3, 201);
@@ -196,13 +196,13 @@ public class FulfillmentResourceTest {
   @Test
   public void testCreate_sixthProductForSameWarehouse_returns409() {
     // given: warehouse already stocks 5 different product types
-    Long storeId = newStore("FUL-STORE-9");
-    Long warehouseId = newWarehouse("MWH.FUL9");
+    Long storeId = newStore("ALC-STORE-9");
+    Long warehouseId = newWarehouse("MWH.ALC9");
     for (int i = 1; i <= 5; i++) {
-      associate(storeId, newProduct("FUL-PRODUCT-9-" + i), warehouseId, 201);
+      associate(storeId, newProduct("ALC-PRODUCT-9-" + i), warehouseId, 201);
     }
 
     // when / then: a 6th distinct product for the same warehouse is rejected
-    associate(storeId, newProduct("FUL-PRODUCT-9-6"), warehouseId, 409);
+    associate(storeId, newProduct("ALC-PRODUCT-9-6"), warehouseId, 409);
   }
 }

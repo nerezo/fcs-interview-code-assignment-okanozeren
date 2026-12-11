@@ -1,4 +1,4 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,27 +14,26 @@ import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
 
-@Path("fulfillment")
+@Path("allocation")
 @ApplicationScoped
 @Produces("application/json")
 @Consumes("application/json")
-public class FulfillmentResource {
+public class AllocationResource {
 
-  @Inject FulfillmentService fulfillmentService;
+  @Inject AllocationService allocationService;
 
   @GET
-  public List<FulfillmentAssociation> get() {
-    return FulfillmentAssociation.listAll(Sort.by("id"));
+  public List<Allocation> get() {
+    return Allocation.listAll(Sort.by("id"));
   }
 
   @POST
-  public Response create(FulfillmentAssociation request) {
+  public Response create(Allocation request) {
     if (request.id != null) {
       throw new WebApplicationException("Id was invalidly set on request.", 422);
     }
 
-    FulfillmentAssociation created =
-        fulfillmentService.create(request.storeId, request.productId, request.warehouseId);
+    Allocation created = allocationService.create(request.storeId, request.productId, request.warehouseId);
 
     return Response.ok(created).status(201).build();
   }
@@ -43,9 +42,9 @@ public class FulfillmentResource {
   @Path("{id}")
   @Transactional
   public Response delete(Long id) {
-    FulfillmentAssociation entity = FulfillmentAssociation.findById(id);
+    Allocation entity = Allocation.findById(id);
     if (entity == null) {
-      throw new WebApplicationException("Fulfillment association with id of " + id + " does not exist.", 404);
+      throw new WebApplicationException("Allocation with id of " + id + " does not exist.", 404);
     }
     entity.delete();
     return Response.status(204).build();

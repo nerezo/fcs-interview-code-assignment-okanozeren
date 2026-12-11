@@ -1,42 +1,42 @@
-package com.fulfilment.application.monolith.fulfillment;
+package com.fulfilment.application.monolith.allocation;
 
-import com.fulfilment.application.monolith.fulfillment.exceptions.ProductFulfillmentLimitExceededException;
-import com.fulfilment.application.monolith.fulfillment.exceptions.StoreFulfillmentLimitExceededException;
-import com.fulfilment.application.monolith.fulfillment.exceptions.WarehouseFulfillmentLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.ProductAllocationLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.StoreAllocationLimitExceededException;
+import com.fulfilment.application.monolith.allocation.exceptions.WarehouseAllocationLimitExceededException;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.Set;
 
 @ApplicationScoped
-public class FulfillmentValidator {
+public class AllocationValidator {
 
   private static final int MAX_WAREHOUSES_PER_PRODUCT_PER_STORE = 2;
   private static final int MAX_WAREHOUSES_PER_STORE = 3;
   private static final int MAX_PRODUCTS_PER_WAREHOUSE = 5;
 
   public void validate(
-      Set<Long> warehousesAlreadyFulfillingProductInStore,
-      Set<Long> warehousesAlreadyFulfillingStore,
+      Set<Long> warehousesAlreadyServingProductInStore,
+      Set<Long> warehousesAlreadyServingStore,
       Set<Long> productsAlreadyStockedByWarehouse,
       Long candidateWarehouseId,
       Long candidateProductId) {
 
     if (exceedsLimit(
-        warehousesAlreadyFulfillingProductInStore,
+        warehousesAlreadyServingProductInStore,
         candidateWarehouseId,
         MAX_WAREHOUSES_PER_PRODUCT_PER_STORE)) {
-      throw new ProductFulfillmentLimitExceededException(
+      throw new ProductAllocationLimitExceededException(
           "Product already has "
               + MAX_WAREHOUSES_PER_PRODUCT_PER_STORE
-              + " different warehouses fulfilling it for this store");
+              + " different warehouses allocated to it for this store");
     }
 
-    if (exceedsLimit(warehousesAlreadyFulfillingStore, candidateWarehouseId, MAX_WAREHOUSES_PER_STORE)) {
-      throw new StoreFulfillmentLimitExceededException(
-          "Store already has " + MAX_WAREHOUSES_PER_STORE + " different warehouses fulfilling it");
+    if (exceedsLimit(warehousesAlreadyServingStore, candidateWarehouseId, MAX_WAREHOUSES_PER_STORE)) {
+      throw new StoreAllocationLimitExceededException(
+          "Store already has " + MAX_WAREHOUSES_PER_STORE + " different warehouses allocated to it");
     }
 
     if (exceedsLimit(productsAlreadyStockedByWarehouse, candidateProductId, MAX_PRODUCTS_PER_WAREHOUSE)) {
-      throw new WarehouseFulfillmentLimitExceededException(
+      throw new WarehouseAllocationLimitExceededException(
           "Warehouse already stocks " + MAX_PRODUCTS_PER_WAREHOUSE + " different product types");
     }
   }
