@@ -88,6 +88,43 @@ public class WarehouseValidatorTest {
   }
 
   @Test
+  public void testValidateForCreation_negativeCapacityOrStock_throws() {
+    // given
+    Location location = new Location("ZWOLLE-001", 5, 100);
+    Warehouse newWarehouse = warehouse("ZWOLLE-001", -5, -10);
+
+    // when / then
+    assertThrows(
+        InvalidWarehouseRequestException.class,
+        () -> validator.validateForCreation(newWarehouse, location, List.of()));
+  }
+
+  @Test
+  public void testValidateForReplacement_missingCapacityOrStock_throwsInsteadOfNpe() {
+    // given
+    Warehouse oldWarehouse = warehouse("ZWOLLE-001", 40, 10);
+    Warehouse newWarehouse = warehouse("ZWOLLE-001", 40, 10);
+    newWarehouse.capacity = null;
+
+    // when / then
+    assertThrows(
+        InvalidWarehouseRequestException.class,
+        () -> validator.validateForReplacement(newWarehouse, oldWarehouse));
+  }
+
+  @Test
+  public void testValidateForReplacement_negativeCapacityOrStock_throws() {
+    // given
+    Warehouse oldWarehouse = warehouse("ZWOLLE-001", 40, 10);
+    Warehouse newWarehouse = warehouse("ZWOLLE-001", -40, -10);
+
+    // when / then
+    assertThrows(
+        InvalidWarehouseRequestException.class,
+        () -> validator.validateForReplacement(newWarehouse, oldWarehouse));
+  }
+
+  @Test
   public void testValidateForReplacement_compatible_doesNotThrow() {
     // given
     Warehouse oldWarehouse = warehouse("ZWOLLE-001", 40, 10);

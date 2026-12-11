@@ -14,6 +14,8 @@ public class WarehouseValidator {
 
   public void validateForCreation(
       Warehouse warehouse, Location location, List<Warehouse> activeWarehousesAtLocation) {
+    validateCapacityAndStock(warehouse);
+
     if (activeWarehousesAtLocation.size() >= location.maxNumberOfWarehouses) {
       throw new MaxWarehousesPerLocationExceededException(
           "Location '"
@@ -25,9 +27,6 @@ public class WarehouseValidator {
 
     int usedCapacity =
         activeWarehousesAtLocation.stream().mapToInt(existing -> existing.capacity).sum();
-    if (warehouse.capacity == null || warehouse.stock == null) {
-      throw new InvalidWarehouseRequestException("Warehouse capacity and stock are required");
-    }
     if (usedCapacity + warehouse.capacity > location.maxCapacity) {
       throw new LocationCapacityExceededException(
           "Location '"
@@ -39,13 +38,11 @@ public class WarehouseValidator {
               + " max");
     }
 
-    if (warehouse.stock > warehouse.capacity) {
-      throw new InvalidWarehouseRequestException(
-          "Warehouse stock (" + warehouse.stock + ") cannot exceed its capacity (" + warehouse.capacity + ")");
-    }
   }
 
   public void validateForReplacement(Warehouse newWarehouse, Warehouse oldWarehouse) {
+    validateCapacityAndStock(newWarehouse);
+
     if (newWarehouse.capacity < oldWarehouse.stock) {
       throw new IncompatibleWarehouseReplacementException(
           "New warehouse capacity ("
@@ -61,6 +58,24 @@ public class WarehouseValidator {
               + newWarehouse.stock
               + ") must match the stock of the warehouse being replaced ("
               + oldWarehouse.stock
+              + ")");
+    }
+  }
+
+  private void validateCapacityAndStock(Warehouse warehouse) {
+    if (warehouse.capacity == null || warehouse.stock == null) {
+      throw new InvalidWarehouseRequestException("Warehouse capacity and stock are required");
+    }
+    if (warehouse.capacity < 0 || warehouse.stock < 0) {
+      throw new InvalidWarehouseRequestException(
+          "Warehouse capacity and stock cannot be negative");
+    }
+    if (warehouse.stock > warehouse.capacity) {
+      throw new InvalidWarehouseRequestException(
+          "Warehouse stock ("
+              + warehouse.stock
+              + ") cannot exceed its capacity ("
+              + warehouse.capacity
               + ")");
     }
   }

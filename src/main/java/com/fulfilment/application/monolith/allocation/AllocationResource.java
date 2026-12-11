@@ -32,6 +32,10 @@ public class AllocationResource {
     if (request.id != null) {
       throw new WebApplicationException("Id was invalidly set on request.", 422);
     }
+    if (request.storeId == null || request.productId == null || request.warehouseId == null) {
+      throw new WebApplicationException(
+          "storeId, productId and warehouseId are all required.", 400);
+    }
 
     Allocation created = allocationService.create(request.storeId, request.productId, request.warehouseId);
 

@@ -105,6 +105,18 @@ public class AllocationResourceTest {
   }
 
   @Test
+  public void testCreate_missingFields_returns400InsteadOf500() {
+    // when / then
+    given()
+        .contentType("application/json")
+        .body("{}")
+        .when()
+        .post("allocation")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
   public void testCreate_duplicate_returns409() {
     // given
     Long storeId = newStore("ALC-STORE-2");

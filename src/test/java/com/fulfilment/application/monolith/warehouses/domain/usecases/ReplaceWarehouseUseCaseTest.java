@@ -72,7 +72,7 @@ public class ReplaceWarehouseUseCaseTest {
   public void testReplace_stockMismatch_throwsAndNeverMutates() {
     // given
     Warehouse oldWarehouse = warehouse("MWH.001", 40, 10);
-    Warehouse newWarehouse = warehouse("MWH.001", 40, 99);
+    Warehouse newWarehouse = warehouse("MWH.001", 40, 35);
     when(warehouseStore.findByBusinessUnitCode("MWH.001")).thenReturn(Optional.of(oldWarehouse));
 
     // when / then

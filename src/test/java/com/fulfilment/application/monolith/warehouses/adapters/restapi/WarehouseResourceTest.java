@@ -92,10 +92,32 @@ public class WarehouseResourceTest {
   }
 
   @Test
+  public void testReplaceWarehouse_missingCapacityAndStock_returns400InsteadOf500() {
+    given()
+        .contentType("application/json")
+        .body("{\"businessUnitCode\":\"MWH.001\",\"location\":\"ZWOLLE-001\"}")
+        .when()
+        .post("warehouse/MWH.001/replacement")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
+  public void testCreateWarehouse_negativeCapacity_returns400() {
+    given()
+        .contentType("application/json")
+        .body("{\"businessUnitCode\":\"MWH.102\",\"location\":\"HELMOND-001\",\"capacity\":-5,\"stock\":-10}")
+        .when()
+        .post("warehouse")
+        .then()
+        .statusCode(400);
+  }
+
+  @Test
   public void testReplaceWarehouse_stockMismatch_returns409() {
     given()
         .contentType("application/json")
-        .body("{\"businessUnitCode\":\"MWH.012\",\"location\":\"AMSTERDAM-001\",\"capacity\":50,\"stock\":999}")
+        .body("{\"businessUnitCode\":\"MWH.012\",\"location\":\"AMSTERDAM-001\",\"capacity\":50,\"stock\":40}")
         .when()
         .post("warehouse/MWH.012/replacement")
         .then()
