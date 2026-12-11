@@ -4,6 +4,9 @@ import java.time.LocalDateTime;
 
 public class Warehouse {
 
+  // database-assigned surrogate id, set once persisted
+  public Long id;
+
   // unique identifier
   public String businessUnitCode;
 

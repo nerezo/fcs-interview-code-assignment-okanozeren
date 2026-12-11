@@ -5,6 +5,7 @@ import com.fulfilment.application.monolith.warehouses.domain.ports.WarehouseStor
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
+import java.util.Optional;
 
 @ApplicationScoped
 public class WarehouseRepository implements WarehouseStore, PanacheRepository<DbWarehouse> {
@@ -16,25 +17,44 @@ public class WarehouseRepository implements WarehouseStore, PanacheRepository<Db
 
   @Override
   public void create(Warehouse warehouse) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'create'");
+    DbWarehouse entity = new DbWarehouse();
+    entity.businessUnitCode = warehouse.businessUnitCode;
+    entity.location = warehouse.location;
+    entity.capacity = warehouse.capacity;
+    entity.stock = warehouse.stock;
+    entity.createdAt = warehouse.createdAt;
+    entity.archivedAt = warehouse.archivedAt;
+    persist(entity);
+    warehouse.id = entity.id;
   }
 
   @Override
   public void update(Warehouse warehouse) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'replace'");
+    DbWarehouse entity = findActiveByBusinessUnitCode(warehouse.businessUnitCode);
+    entity.location = warehouse.location;
+    entity.capacity = warehouse.capacity;
+    entity.stock = warehouse.stock;
+    entity.archivedAt = warehouse.archivedAt;
   }
 
   @Override
   public void remove(Warehouse warehouse) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'remove'");
+    delete(findActiveByBusinessUnitCode(warehouse.businessUnitCode));
   }
 
   @Override
-  public Warehouse findByBusinessUnitCode(String buCode) {
-    // TODO Auto-generated method stub
-    throw new UnsupportedOperationException("Unimplemented method 'findById'");
+  public Optional<Warehouse> findByBusinessUnitCode(String buCode) {
+    return find("businessUnitCode = ?1 and archivedAt is null", buCode)
+        .firstResultOptional()
+        .map(DbWarehouse::toWarehouse);
+  }
+
+  private DbWarehouse findActiveByBusinessUnitCode(String buCode) {
+    return find("businessUnitCode = ?1 and archivedAt is null", buCode)
+        .firstResultOptional()
+        .orElseThrow(
+            () ->
+                new IllegalStateException(
+                    "No active warehouse found for business unit code '" + buCode + "'"));
   }
 }

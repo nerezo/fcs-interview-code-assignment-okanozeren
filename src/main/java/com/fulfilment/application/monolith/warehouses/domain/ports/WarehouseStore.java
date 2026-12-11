@@ -2,6 +2,7 @@ package com.fulfilment.application.monolith.warehouses.domain.ports;
 
 import com.fulfilment.application.monolith.warehouses.domain.models.Warehouse;
 import java.util.List;
+import java.util.Optional;
 
 public interface WarehouseStore {
 
@@ -13,5 +14,5 @@ public interface WarehouseStore {
 
   void remove(Warehouse warehouse);
 
-  Warehouse findByBusinessUnitCode(String buCode);
+  Optional<Warehouse> findByBusinessUnitCode(String buCode);
 }
