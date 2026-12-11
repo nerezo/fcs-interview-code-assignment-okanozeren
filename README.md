@@ -104,6 +104,8 @@ SmallRye Health is enabled. With the app running:
 
 `.github/workflows/ci.yml` runs `./mvnw clean verify` (with a Postgres service container) on every push/PR to `main`.
 
+CD is intentionally out of scope — no deployment target is defined for this assignment. The pipeline produces a verified, deployable artifact (the `/q/health/live` and `/q/health/ready` endpoints are already what a Kubernetes-style deployment would probe), and stops there.
+
 ## Troubleshooting
 
 Using **IntelliJ**, in case the generated code is not recognized and you have compilation failures, you may need to add `target/.../jaxrs` folder as "generated sources".
