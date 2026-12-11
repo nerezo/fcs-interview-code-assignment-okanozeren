@@ -24,6 +24,7 @@ coverage/
 
 # IDE specific files
 .idea/
+*.iml
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
