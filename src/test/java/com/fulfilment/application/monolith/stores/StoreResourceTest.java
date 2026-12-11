@@ -58,6 +58,21 @@ public class StoreResourceTest {
   }
 
   @Test
+  public void testCreateStore_missingName_returns422() {
+    // when
+    given()
+        .contentType("application/json")
+        .body("{\"quantityProductsInStock\":1}")
+        .when()
+        .post("store")
+        .then()
+        // then
+        .statusCode(422);
+
+    verify(legacyStoreManagerGateway, never()).createStoreOnLegacySystem(any());
+  }
+
+  @Test
   public void testCreateStore_withIdSet_returns422() {
     // when
     given()
