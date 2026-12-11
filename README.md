@@ -82,6 +82,26 @@ Navigate to:
 
 <http://localhost:8080/index.html>
 
+## Testing and coverage
+
+```sh
+./mvnw clean verify
+```
+
+Runs unit tests, integration tests (`@QuarkusIntegrationTest`, against the real packaged artifact — needs the Postgres container from the step above), and checks JaCoCo coverage (minimum 80%, report at `target/site/jacoco/index.html`).
+
+## Health checks
+
+SmallRye Health is enabled. With the app running:
+
+- `GET /q/health` — overall status
+- `GET /q/health/live` — liveness
+- `GET /q/health/ready` — readiness (includes datasource connectivity)
+
+## Continuous Integration
+
+`.github/workflows/ci.yml` runs `./mvnw clean verify` (with a Postgres service container) on every push/PR to `main`.
+
 ## Troubleshooting
 
 Using **IntelliJ**, in case the generated code is not recognized and you have compilation failures, you may need to add `target/.../jaxrs` folder as "generated sources".
