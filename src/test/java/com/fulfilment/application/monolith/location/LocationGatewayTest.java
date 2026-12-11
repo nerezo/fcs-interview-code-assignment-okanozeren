@@ -1,9 +1,10 @@
 package com.fulfilment.application.monolith.location;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fulfilment.application.monolith.warehouses.domain.models.Location;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 public class LocationGatewayTest {
@@ -13,20 +14,21 @@ public class LocationGatewayTest {
   @Test
   public void testWhenResolveExistingLocationShouldReturn() {
     // when
-    Location location = locationGateway.resolveByIdentifier("ZWOLLE-001");
+    Optional<Location> location = locationGateway.resolveByIdentifier("ZWOLLE-001");
 
     // then
-    assertEquals("ZWOLLE-001", location.identification);
-    assertEquals(1, location.maxNumberOfWarehouses);
-    assertEquals(40, location.maxCapacity);
+    assertTrue(location.isPresent());
+    assertEquals("ZWOLLE-001", location.get().identification);
+    assertEquals(1, location.get().maxNumberOfWarehouses);
+    assertEquals(40, location.get().maxCapacity);
   }
 
   @Test
-  public void testWhenResolveNonExistingLocationShouldReturnNull() {
+  public void testWhenResolveNonExistingLocationShouldReturnEmpty() {
     // when
-    Location location = locationGateway.resolveByIdentifier("NON-EXISTING-LOCATION");
+    Optional<Location> location = locationGateway.resolveByIdentifier("NON-EXISTING-LOCATION");
 
     // then
-    assertNull(location);
+    assertTrue(location.isEmpty());
   }
 }
